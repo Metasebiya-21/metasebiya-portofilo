@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
 import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { experiences as fallbackExperiences } from "@/content/experience";
@@ -6,13 +7,13 @@ import { profile as fallbackProfile } from "@/content/profile";
 import { projects as fallbackProjects } from "@/content/projects";
 import { getCacheClient } from "@/lib/cache";
 import { prisma } from "@/lib/prisma";
+import { isRateLimited } from "@/lib/rate-limit";
 import { getExperiencesData, getProfileData, getProjectsData, getSkillGroupsData } from "@/lib/portfolio-store";
 
 export const runtime = "nodejs";
 
 type ChatRequestBody = {
   message?: string;
-  sessionId?: string;
 };
 
 type StoredMessage = {
@@ -24,6 +25,11 @@ const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const apiKey = process.env.GEMINI_API_KEY;
 const MAX_MEMORY_MESSAGES = 20;
 const CHAT_CACHE_TTL_SECONDS = 1800;
+const MAX_MESSAGE_LENGTH = 1000;
+const RATE_LIMIT = 10;
+const SESSION_COOKIE = "portfolio_chat_session";
+const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const getChatCacheKey = (sessionId: string) => `chat:session:${sessionId}:messages`;
 
@@ -113,7 +119,7 @@ ${portfolioContext}
 `.trim();
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (!apiKey) {
     return NextResponse.json(
       { error: "Missing GEMINI_API_KEY. Add it to your environment variables." },
@@ -133,9 +139,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Message is required." }, { status: 400 });
   }
 
-  const sessionId = body.sessionId?.trim();
-  if (!sessionId) {
-    return NextResponse.json({ error: "sessionId is required." }, { status: 400 });
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return NextResponse.json(
+      { error: `Message must be at most ${MAX_MESSAGE_LENGTH} characters.` },
+      { status: 400 },
+    );
+  }
+
+  // Session ID is issued by the server in an httpOnly cookie so scripts and other visitors can't read or pick it.
+  const cookieSessionId = request.cookies.get(SESSION_COOKIE)?.value;
+  const sessionId = cookieSessionId && UUID_PATTERN.test(cookieSessionId) ? cookieSessionId : randomUUID();
+
+  if (await isRateLimited("chat", request, RATE_LIMIT)) {
+    return NextResponse.json(
+      { error: "Too many messages. Please wait a minute and try again." },
+      { status: 429 },
+    );
   }
 
   const [profile, experiences, projects, skillGroups] = await Promise.all([
@@ -193,15 +212,20 @@ export async function POST(request: Request) {
       { role: "assistant", content: reply },
     ]);
 
-    return NextResponse.json({ reply });
+    const res = NextResponse.json({ reply });
+    res.cookies.set(SESSION_COOKIE, sessionId, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/api/chat",
+      maxAge: SESSION_COOKIE_MAX_AGE,
+    });
+    return res;
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "Unknown LangChain/Gemini error.";
-    if (detail.includes("API_KEY_INVALID")) {
-      return NextResponse.json(
-        { error: "Invalid GEMINI_API_KEY. Update it in .env.local and restart the Next.js container." },
-        { status: 500 },
-      );
-    }
-    return NextResponse.json({ error: `Failed to generate response: ${detail}` }, { status: 500 });
+    console.error("Chat generation failed:", error);
+    return NextResponse.json(
+      { error: "The assistant is unavailable right now. Please try again later." },
+      { status: 500 },
+    );
   }
 }

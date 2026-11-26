@@ -7,7 +7,8 @@ import Link from "next/link";
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
+  const isOpen = openOnPath === pathname;
 
   useEffect(() => {
     navigationLinks.forEach((link) => {
@@ -15,17 +16,13 @@ export default function Header() {
     });
   }, [router]);
 
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
-
   return (
     <header className="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-white/60 bg-white/80 dark:bg-gray-950/80 border-b border-gray-200 dark:border-gray-800">
       <nav className="mx-auto max-w-5xl px-4 py-3">
         <div className="flex items-center justify-end md:hidden">
           <button
             type="button"
-            onClick={() => setIsOpen((prev) => !prev)}
+            onClick={() => setOpenOnPath(isOpen ? null : pathname)}
             aria-expanded={isOpen}
             aria-label="Toggle navigation menu"
             className="rounded-lg border border-slate-300 p-2 text-slate-700 dark:border-slate-700 dark:text-slate-200"

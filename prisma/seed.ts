@@ -3,6 +3,7 @@ import { profile } from "../src/content/profile";
 import { experiences } from "../src/content/experience";
 import { projects } from "../src/content/projects";
 import { aboutContent } from "../src/content/about";
+import { resumeExtras } from "../src/content/resume";
 import { hashPassword } from "../src/lib/password";
 
 const prisma = new PrismaClient();
@@ -72,6 +73,7 @@ async function main() {
   }
 
   await prisma.$transaction(async (tx) => {
+    await tx.resumeExtras.upsert({ where: { id: 1 }, update: {}, create: { id: 1, ...resumeExtras } });
     await tx.profile.upsert({
       where: { id: 1 },
       update: {

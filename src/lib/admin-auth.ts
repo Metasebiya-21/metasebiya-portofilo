@@ -15,6 +15,10 @@ declare global {
 function getAdminSessionSecret() {
   const configured = process.env.ADMIN_SESSION_TOKEN || process.env.ADMIN_SESSION_SECRET;
   if (configured) return configured;
+  // A per-process secret logs admins out on every restart/instance, so production must configure one.
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_SESSION_TOKEN (or ADMIN_SESSION_SECRET) must be set in production.");
+  }
 
   if (!globalThis.adminSessionSecret) {
     globalThis.adminSessionSecret = randomBytes(48).toString("base64url");
@@ -78,10 +82,6 @@ export async function isValidAdminLogin(email: string, password: string) {
 
   const isValid = await verifyPassword(password, admin.passwordHash, admin.passwordSalt);
   return isValid ? admin : null;
-}
-
-export function getAdminSessionToken() {
-  return getAdminSessionSecret();
 }
 
 async function getAuthorizedAdminFromToken(token: string) {

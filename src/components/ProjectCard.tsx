@@ -57,8 +57,6 @@ export default function ProjectCard({ id, title, category, summary, tags, link, 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         projectId: id,
-        projectTitle: title,
-        projectLink: link,
         sessionId: getVisitorSessionId(),
       }),
     });

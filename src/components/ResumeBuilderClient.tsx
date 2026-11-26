@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveAs } from "file-saver";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 
 export default function ResumeBuilderClient() {
   const [jobDescription, setJobDescription] = useState("");
@@ -23,10 +24,10 @@ export default function ResumeBuilderClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Generation failed");
-      setResumeHtml(data.resumeHtml);
-      setCoverLetterHtml(data.coverLetterHtml);
-    } catch (err: any) {
-      setError(err.message);
+      setResumeHtml(sanitizeHtml(data.resumeHtml));
+      setCoverLetterHtml(sanitizeHtml(data.coverLetterHtml));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Generation failed");
     } finally {
       setLoading(false);
     }
@@ -43,8 +44,8 @@ export default function ResumeBuilderClient() {
       image:        { type: "jpeg", quality: 0.98 },
       html2canvas:  { scale: 2 },
       jsPDF:        { unit: "in", format: "letter", orientation: "portrait" }
-    };
-    html2pdf().set(opt as any).from(element).save();
+    } as const;
+    html2pdf().set(opt).from(element).save();
   }
 
   async function handleDownloadDocx() {

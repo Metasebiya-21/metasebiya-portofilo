@@ -1,18 +1,22 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getClientIp, isRateLimited, SESSION_ID_PATTERN } from "@/lib/rate-limit";
 
-type Body = { path?: string; sessionId?: string };
+type Body = { path?: unknown; sessionId?: unknown };
 
-function getClientIp(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || null;
-  return request.headers.get("x-real-ip");
-}
+const PATH_PATTERN = /^\/[A-Za-z0-9\-._~/%]{0,199}$/;
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as Body;
-  const path = body.path?.trim() || "/";
-  const sessionId = body.sessionId?.trim() || "anonymous";
+  const path = typeof body.path === "string" ? body.path.trim() : "";
+  const sessionId = typeof body.sessionId === "string" ? body.sessionId.trim() : "";
+
+  if (!PATH_PATTERN.test(path) || !SESSION_ID_PATTERN.test(sessionId)) {
+    return NextResponse.json({ error: "Invalid path or sessionId." }, { status: 400 });
+  }
+  if (await isRateLimited("visit", request, 60)) {
+    return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+  }
 
   try {
     await prisma.visitorEvent.create({
@@ -20,9 +24,9 @@ export async function POST(request: Request) {
         sessionId,
         path,
         ip: getClientIp(request),
-        country: request.headers.get("x-vercel-ip-country"),
-        city: request.headers.get("x-vercel-ip-city"),
-        userAgent: request.headers.get("user-agent"),
+        country: request.headers.get("x-vercel-ip-country")?.slice(0, 8),
+        city: request.headers.get("x-vercel-ip-city")?.slice(0, 100),
+        userAgent: request.headers.get("user-agent")?.slice(0, 500),
       },
     });
   } catch {

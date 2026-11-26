@@ -5,6 +5,7 @@ import { aboutContent } from "@/content/about";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCacheClient } from "@/lib/cache";
+import { fallbackResumeExtras, parseResumeExtras, type ResumeExtras } from "@/lib/resume-extras";
 
 type ProfileData = typeof fallbackProfile;
 type ExperienceData = (typeof fallbackExperiences)[number];
@@ -337,3 +338,16 @@ export async function getProjectById(id: number) {
   const projects = await getProjectsData();
   return projects.find((project) => project.id === id) ?? null;
 }
+
+async function getResumeExtrasDataUncached(): Promise<ResumeExtras> {
+  try {
+    const row = await prisma.resumeExtras.findUnique({ where: { id: 1 } });
+    return (row && parseResumeExtras(row)) || fallbackResumeExtras;
+  } catch {
+    return fallbackResumeExtras;
+  }
+}
+
+export const getResumeExtrasData = unstable_cache(getResumeExtrasDataUncached, ["portfolio:resume-extras"], {
+  revalidate: CACHE_TTL_SECONDS,
+});

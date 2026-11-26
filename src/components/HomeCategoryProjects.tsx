@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import ProjectCard from "@/components/ProjectCard";
 
 type Project = {
@@ -51,19 +51,9 @@ export default function HomeCategoryProjects({
     [groupedByCategory],
   );
 
-  const [selectedCategory, setSelectedCategory] = useState(categories[0] || "");
-  const [selectedStack, setSelectedStack] = useState("");
-
-  useEffect(() => {
-    if (!categories.length) {
-      setSelectedCategory("");
-      return;
-    }
-    if (!selectedCategory || !groupedByCategory[selectedCategory]) {
-      setSelectedCategory(categories[0]);
-      setSelectedStack("");
-    }
-  }, [categories, groupedByCategory, selectedCategory]);
+  const [pickedCategory, setSelectedCategory] = useState(categories[0] || "");
+  const [pickedStack, setSelectedStack] = useState("");
+  const selectedCategory = groupedByCategory[pickedCategory] ? pickedCategory : categories[0] ?? "";
 
   const latestProjects = useMemo(
     () => (groupedByCategory[selectedCategory] ?? []).slice(0, 3),
@@ -81,6 +71,7 @@ export default function HomeCategoryProjects({
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([tag]) => tag);
   }, [groupedByCategory, selectedCategory]);
+  const selectedStack = stacksForSelectedCategory.includes(pickedStack) ? pickedStack : "";
 
   if (!categories.length) return null;
 
