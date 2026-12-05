@@ -23,7 +23,9 @@
     "db:auto:reset": "/bin/zsh -lc 'npm run admin:generate-session-secret && set -a; source .env.local; set +a; npm run db:setup:reset'",
     "admin:reset-password": "tsx scripts/admin-reset-password.ts",
     "admin:generate-session-secret": "node scripts/admin-generate-session-secret.mjs",
-    "test": "tsx --test tests/*.test.mts"
+    "test": "tsx --test tests/*.test.mts",
+    "upwork:scrape": "tsx scripts/upwork/scrape-proposals.ts",
+    "upwork:analyze": "/bin/zsh -lc 'set -a; source .env.local; set +a; tsx scripts/upwork/analyze-proposals.ts'"
   },
   "dependencies": {
     "@langchain/core": "^1.1.24",
@@ -48,6 +50,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
+    "playwright": "^1.65.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

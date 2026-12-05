@@ -2,7 +2,7 @@
  * Push the content in src/content/* into the database the live site reads from.
  *
  * Non-destructive: nothing is deleted.
- *  - Profile row 1 and the resume-only sections (src/content/resume.ts) are updated.
+ *  - Profile row 1 and the resume profiles in src/content/resume.ts are upserted by slug (others are kept).
  *  - Experiences: matched by title+role and updated (or created); ones not in src/content are hidden.
  *  - Projects: upserted by title; projects not in src/content/projects.ts are hidden.
  *  - Categories and tech stacks are upserted and linked.
@@ -15,7 +15,7 @@ import { profile } from "../src/content/profile";
 import { experiences } from "../src/content/experience";
 import { projects } from "../src/content/projects";
 import { aboutContent } from "../src/content/about";
-import { resumeExtras } from "../src/content/resume";
+import { resumeProfiles } from "../src/content/resume";
 
 const prisma = new PrismaClient();
 
@@ -36,7 +36,9 @@ async function main() {
 
   await prisma.$transaction(
     async (tx) => {
-      await tx.resumeExtras.upsert({ where: { id: 1 }, update: resumeExtras, create: { id: 1, ...resumeExtras } });
+      for (const resume of resumeProfiles) {
+        await tx.resumeProfile.upsert({ where: { slug: resume.slug }, update: resume, create: resume });
+      }
       await tx.profile.upsert({ where: { id: 1 }, update: profileData, create: { id: 1, ...profileData } });
 
       const categoryNames = new Set<string>([

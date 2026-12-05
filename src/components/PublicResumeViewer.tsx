@@ -4,8 +4,8 @@ import { useLayoutEffect, useRef } from "react";
 import { Inter } from "next/font/google";
 import type { jsPDF } from "jspdf";
 import RichText from "@/components/RichText";
-import type { getExperiencesData, getProfileData } from "@/lib/portfolio-store";
-import type { ResumeExtras } from "@/lib/resume-extras";
+import type { getProfileData } from "@/lib/portfolio-store";
+import type { ResumeProfile } from "@/lib/resume-profiles";
 import styles from "./Resume.module.css";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700", "800"] });
@@ -71,18 +71,17 @@ function addTextLayer(pdf: jsPDF, sheet: HTMLElement) {
 
 type Props = {
   profile: Awaited<ReturnType<typeof getProfileData>>;
-  experiences: Awaited<ReturnType<typeof getExperiencesData>>;
-  extras: ResumeExtras;
+  resume: ResumeProfile;
 };
 
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-export default function PublicResumeViewer({ profile, experiences, extras }: Props) {
+export default function PublicResumeViewer({ profile, resume }: Props) {
   const nameParts = profile.name.trim().split(/\s+/);
   const lastName = nameParts.length > 1 ? nameParts.pop() : "";
   const contact = [
     { text: profile.location },
-    extras.phone && { text: extras.phone, href: `tel:${extras.phone.replace(/[^+\d]/g, "")}` },
+    resume.phone && { text: resume.phone, href: `tel:${resume.phone.replace(/[^+\d]/g, "")}` },
     profile.email && { text: profile.email, href: `mailto:${profile.email}` },
     profile.linkedin && { text: displayUrl(profile.linkedin), href: profile.linkedin },
     profile.website && { text: displayUrl(profile.website), href: profile.website },
@@ -106,7 +105,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
     const worker = html2pdf()
       .set({
         margin: 0,
-        filename: `${profile.name.trim().replace(/\s+/g, "_")}_Resume.pdf`,
+        filename: `${`${profile.name} ${resume.label}`.trim().replace(/[^\w]+/g, "_")}_Resume.pdf`,
         image: { type: "jpeg", quality: 0.95 },
         enableLinks: true,
         html2canvas: { scale: 3, useCORS: true },
@@ -142,7 +141,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
               {lastName && <br />}
               {lastName}
             </h2>
-            <p className={styles.title}>{profile.role}</p>
+            <p className={styles.title}>{resume.role}</p>
 
             <h3 className={styles.heading}>Contact</h3>
             <ul className={styles.plainList}>
@@ -152,7 +151,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
             </ul>
 
             <h3 className={styles.heading}>Skills</h3>
-            {extras.skills.map((group) => (
+            {resume.skills.map((group) => (
               <div key={group.label} className={styles.group}>
                 <div className={styles.groupLabel}>{group.label}</div>
                 <div>{group.value}</div>
@@ -160,7 +159,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
             ))}
 
             <h3 className={styles.heading}>Education</h3>
-            {extras.education.map((item) => (
+            {resume.education.map((item) => (
               <div key={item.degree} className={styles.group}>
                 <div className={styles.groupLabel}>{item.degree}</div>
                 <div>{item.school}</div>
@@ -170,7 +169,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
 
             <h3 className={styles.heading}>Highlights</h3>
             <ul className={styles.plainList}>
-              {extras.highlights.map((item) => (
+              {resume.highlights.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -179,11 +178,11 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
           <main className={styles.main}>
             <h3 className={styles.heading}>Profile</h3>
             <p>
-              <RichText text={profile.summary} />
+              <RichText text={resume.summary} />
             </p>
 
             <h3 className={styles.heading}>Experience</h3>
-            {experiences.map((job) => (
+            {resume.experience.map((job) => (
               <section key={`${job.title}-${job.role}`}>
                 <div className={styles.entryHead}>
                   <span className={styles.company}>{job.title}</span>
@@ -202,7 +201,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
 
             <h3 className={styles.heading}>Projects</h3>
             <ul className={styles.bullets}>
-              {extras.projects.map((item) => (
+              {resume.projects.map((item) => (
                 <li key={item}>
                   <RichText text={item} />
                 </li>
@@ -211,7 +210,7 @@ export default function PublicResumeViewer({ profile, experiences, extras }: Pro
 
             <h3 className={styles.heading}>Publications</h3>
             <ul className={styles.bullets}>
-              {extras.publications.map((item) => (
+              {resume.publications.map((item) => (
                 <li key={item}>
                   <RichText text={item} />
                 </li>
