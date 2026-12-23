@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const PROJECTS_PER_PAGE = 5;
@@ -30,7 +30,6 @@ export default function AdminProjectsClient({ projects, categories: initialCateg
   const searchParams = useSearchParams();
   const [showAdd, setShowAdd] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -58,14 +57,9 @@ export default function AdminProjectsClient({ projects, categories: initialCateg
   });
 
   const totalPages = Math.max(1, Math.ceil(projects.length / PROJECTS_PER_PAGE));
+  const pageFromUrl = Number(searchParams.get("page") || "1");
+  const currentPage = Number.isFinite(pageFromUrl) ? Math.min(totalPages, Math.max(1, Math.trunc(pageFromUrl))) : 1;
 
-  useEffect(() => {
-    const pageFromUrl = Number(searchParams.get("page") || "1");
-    const normalizedPage = Number.isFinite(pageFromUrl)
-      ? Math.min(totalPages, Math.max(1, pageFromUrl))
-      : 1;
-    setCurrentPage(normalizedPage);
-  }, [searchParams, totalPages]);
 
   const pageStart = (currentPage - 1) * PROJECTS_PER_PAGE;
   const pageProjects = useMemo(
@@ -77,7 +71,6 @@ export default function AdminProjectsClient({ projects, categories: initialCateg
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(nextPage));
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    setCurrentPage(nextPage);
   };
 
 

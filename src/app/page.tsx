@@ -142,6 +142,7 @@ export default async function HomePage() {
           <HomeCategoryProjects projects={projects} skillDetails={skillDetailsMap} />
         </Section>
 
+        {profile.testimonials.length > 0 && (
         <Section title={siteContent.home.sections.testimonials}>
           <div className="grid gap-4 sm:grid-cols-2">
             {profile.testimonials.map((item) => (
@@ -157,6 +158,7 @@ export default async function HomePage() {
             ))}
           </div>
         </Section>
+        )}
       </main>
       <Footer />
     </>

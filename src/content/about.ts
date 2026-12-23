@@ -1,42 +1,50 @@
 export const aboutContent = {
   sectionLabel: "About",
   stats: [
-    { label: "Experience", value: "5+ years" },
-    { label: "Focus", value: "Backend + Data" },
+    { label: "Experience", value: "4+ years" },
+    { label: "Focus", value: "Data Engineering" },
   ],
   skillGroups: [
     {
-      label: "Backend",
-      skills: ["Java", "Spring Boot", "Python", "FastAPI", "Django", "Node.js"],
+      label: "Languages",
+      skills: ["SQL", "Python"],
     },
     {
-      label: "Data",
-      skills: ["Apache Pulsar", "Kafka", "PostgreSQL", "MySQL", "Event-Driven Systems"],
+      label: "Data Pipelines",
+      skills: ["Apache Airflow", "dbt", "Debezium", "Redpanda", "Kafka Connect", "ETL/ELT"],
     },
     {
-      label: "Cloud",
-      skills: ["AWS", "Docker", "CI/CD", "System Design", "Observability"],
+      label: "Data Stores",
+      skills: ["ClickHouse", "PostgreSQL", "Oracle", "MySQL", "MongoDB", "Redis"],
     },
     {
-      label: "AI",
-      skills: ["TensorFlow", "PyTorch", "OCR", "NLP", "Recommenders"],
+      label: "Modeling & Governance",
+      skills: ["Dimensional Modeling", "MDM", "Record Linkage", "Data Lineage", "RBAC", "PII Pseudonymization"],
+    },
+    {
+      label: "AI/ML",
+      skills: ["XGBoost", "Bayesian Networks", "PCA", "RAG", "LLMs", "LangChain/LangGraph"],
+    },
+    {
+      label: "Engineering",
+      skills: ["Docker", "CI/CD", "Linux", "Azure", "Power BI", "Prometheus", "Grafana", "ELK"],
     },
   ],
   focusAreas: [
     {
-      title: "Backend systems that scale without surprises",
+      title: "Real-time pipelines that keep running",
       detail:
-        "I design APIs and services with clear boundaries, practical observability, and failure-aware patterns. The goal is predictable delivery under load, not complexity for its own sake.",
+        "I build batch and CDC pipelines across PostgreSQL, MongoDB, Oracle and MySQL, and I care about what happens when they stall: connection pools, long queries, WAL growth, resume tokens and alerting.",
     },
     {
-      title: "Real-time pipelines for decision-ready data",
+      title: "Analytical stores and models people can trust",
       detail:
-        "I build event streaming workflows that are easy to evolve over time, with strong schema ownership and reliable processing semantics for production use.",
+        "Columnar analytics in ClickHouse, dbt models from staging to marts with tests, and master data management with coded reference data and record linkage so every product reads the same customer.",
     },
     {
-      title: "Applied ML aligned with product outcomes",
+      title: "Governance and applied ML for fintech",
       detail:
-        "I focus on ML/AI features that solve a concrete product problem, from OCR to recommendations, and support them with repeatable deployment and measurable impact.",
+        "Per-bank access control, maker-checker workflows and PII pseudonymization, alongside credit scoring with XGBoost and RAG systems for banking.",
     },
   ],
 };

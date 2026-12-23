@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { invalidatePortfolioCache } from "@/lib/portfolio-cache";
 
 type Body = {
   name: string;
@@ -27,6 +28,7 @@ export async function PUT(request: NextRequest) {
     update: { ...body },
     create: { id: 1, ...body },
   });
+  await invalidatePortfolioCache({ profile: true });
 
   return NextResponse.json({ ok: true });
 }

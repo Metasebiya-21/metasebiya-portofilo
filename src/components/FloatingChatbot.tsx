@@ -8,12 +8,9 @@ type Message = {
   content: string;
 };
 
-const CHAT_SESSION_KEY = "portfolio_chat_session_id";
-
 export default function FloatingChatbot() {
   const content = siteContent.contact.chatbot;
   const [isOpen, setIsOpen] = useState(false);
-  const [sessionId, setSessionId] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: content.greeting },
@@ -31,21 +28,6 @@ export default function FloatingChatbot() {
     }
     return raw || content.error;
   };
-
-  useEffect(() => {
-    const savedSessionId = window.localStorage.getItem(CHAT_SESSION_KEY);
-    if (savedSessionId) {
-      setSessionId(savedSessionId);
-      return;
-    }
-
-    const generatedSessionId =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    window.localStorage.setItem(CHAT_SESSION_KEY, generatedSessionId);
-    setSessionId(generatedSessionId);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -76,10 +58,7 @@ export default function FloatingChatbot() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message,
-          sessionId,
-        }),
+        body: JSON.stringify({ message }),
       });
 
       if (!response.ok) {
@@ -149,6 +128,7 @@ export default function FloatingChatbot() {
             <input
               type="text"
               value={input}
+              maxLength={1000}
               onChange={(event) => setInput(event.target.value)}
               placeholder={content.placeholder}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none ring-sky-500 transition focus:ring-2 dark:border-gray-700 dark:bg-gray-950"
@@ -156,7 +136,7 @@ export default function FloatingChatbot() {
             />
             <button
               type="submit"
-              disabled={isLoading || !input.trim() || !sessionId}
+              disabled={isLoading || !input.trim()}
               className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {content.send}

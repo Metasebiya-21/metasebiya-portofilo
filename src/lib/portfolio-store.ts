@@ -5,6 +5,7 @@ import { aboutContent } from "@/content/about";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCacheClient } from "@/lib/cache";
+import { fallbackResumeProfiles, parseResumeProfile, type ResumeProfile } from "@/lib/resume-profiles";
 
 type ProfileData = typeof fallbackProfile;
 type ExperienceData = (typeof fallbackExperiences)[number];
@@ -337,3 +338,17 @@ export async function getProjectById(id: number) {
   const projects = await getProjectsData();
   return projects.find((project) => project.id === id) ?? null;
 }
+
+async function getResumeProfilesDataUncached(): Promise<ResumeProfile[]> {
+  try {
+    const rows = await prisma.resumeProfile.findMany({ orderBy: [{ sortOrder: "asc" }, { slug: "asc" }] });
+    const profiles = rows.map(parseResumeProfile).filter((p): p is ResumeProfile => p !== null);
+    return profiles.length ? profiles : fallbackResumeProfiles;
+  } catch {
+    return fallbackResumeProfiles;
+  }
+}
+
+export const getResumeProfilesData = unstable_cache(getResumeProfilesDataUncached, ["portfolio:resume-profiles"], {
+  revalidate: CACHE_TTL_SECONDS,
+});

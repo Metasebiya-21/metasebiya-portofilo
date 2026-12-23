@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import type { Metadata } from "next";
 import { siteContent } from "@/content/site";
+import RichText from "@/components/RichText";
 import { getExperiencesData } from "@/lib/portfolio-store";
 
 export const metadata: Metadata = {
@@ -28,7 +29,9 @@ export default async function ExperiencePage() {
             <h2 className="text-xl font-semibold">{`${item.title} — ${item.role} (${item.period})`}</h2>
             <ul className="list-disc pl-5 space-y-2">
               {item.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
+                <li key={bullet}>
+                  <RichText text={bullet} />
+                </li>
               ))}
             </ul>
           </article>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const EXPERIENCES_PER_PAGE = 6;
@@ -41,7 +40,6 @@ export default function AdminContentClient({ profile, experiences }: { profile: 
   const searchParams = useSearchParams();
   const [editingExperienceId, setEditingExperienceId] = useState<number | null>(null);
   const [showAddExperience, setShowAddExperience] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -79,25 +77,19 @@ export default function AdminContentClient({ profile, experiences }: { profile: 
   });
 
   const totalPages = Math.max(1, Math.ceil(experiences.length / EXPERIENCES_PER_PAGE));
+  const pageFromUrl = Number(searchParams.get("page") || "1");
+  const currentPage = Number.isFinite(pageFromUrl) ? Math.min(totalPages, Math.max(1, Math.trunc(pageFromUrl))) : 1;
   const pageStart = (currentPage - 1) * EXPERIENCES_PER_PAGE;
   const pageExperiences = useMemo(
     () => experiences.slice(pageStart, pageStart + EXPERIENCES_PER_PAGE),
     [experiences, pageStart],
   );
 
-  useEffect(() => {
-    const pageFromUrl = Number(searchParams.get("page") || "1");
-    const normalizedPage = Number.isFinite(pageFromUrl)
-      ? Math.min(totalPages, Math.max(1, pageFromUrl))
-      : 1;
-    setCurrentPage(normalizedPage);
-  }, [searchParams, totalPages]);
 
   const updatePageInUrl = (nextPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(nextPage));
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    setCurrentPage(nextPage);
   };
 
   const saveProfile = async () => {

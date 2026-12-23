@@ -25,6 +25,24 @@ model Profile {
   updatedAt   DateTime @updatedAt
 }
 
+// One resume per target role (e.g. Data Engineer, ML Engineer), shown at /resume?v=<slug>.
+// Name and contact links come from Profile; everything else is per resume.
+model ResumeProfile {
+  slug         String   @id
+  label        String // tab label
+  role         String // title under the name
+  summary      String
+  phone        String   @default("")
+  sortOrder    Int      @default(0)
+  skills       Json // [{ label, value }]
+  experience   Json // [{ title, role, period, bullets: string[] }]
+  education    Json // [{ degree, school, period }]
+  highlights   Json // string[]
+  projects     Json // string[], **bold** allowed
+  publications Json // string[], **bold** and *italic* allowed
+  updatedAt    DateTime @updatedAt
+}
+
 model AdminUser {
   id           Int      @id @default(autoincrement())
   email        String   @unique

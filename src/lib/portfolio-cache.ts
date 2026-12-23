@@ -7,11 +7,12 @@ const PROJECTS_CACHE_KEY = "portfolio:projects";
 const SKILLS_CACHE_KEY = "portfolio:skills";
 const SKILL_DETAILS_CACHE_KEY = "portfolio:skill-details";
 
-export async function invalidatePortfolioCache(options?: { profile?: boolean; experiences?: boolean; projects?: boolean; skills?: boolean }) {
+export async function invalidatePortfolioCache(options?: { profile?: boolean; experiences?: boolean; projects?: boolean; skills?: boolean; resume?: boolean }) {
   const profile = options?.profile ?? false;
   const experiences = options?.experiences ?? false;
   const projects = options?.projects ?? false;
   const skills = options?.skills ?? false;
+  const resume = options?.resume ?? false;
 
   const cache = getCacheClient();
   if (cache) {
@@ -35,4 +36,5 @@ export async function invalidatePortfolioCache(options?: { profile?: boolean; ex
   if (projects) revalidatePath("/projects");
   if (experiences) revalidatePath("/experience");
   if (skills) revalidatePath("/about");
+  if (profile || experiences || resume) revalidatePath("/resume");
 }

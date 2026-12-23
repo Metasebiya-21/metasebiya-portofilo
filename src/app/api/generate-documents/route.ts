@@ -98,14 +98,17 @@ Instructions:
     // Strip markdown formatting if Gemini included it
     const cleanJson = text.replace(/^```json/g, "").replace(/^```/g, "").replace(/```$/g, "").trim();
     
-    let result;
+    let result: { resumeHtml?: unknown; coverLetterHtml?: unknown };
     try {
       result = JSON.parse(cleanJson);
     } catch {
       throw new Error(`AI did not return valid JSON. Snippet: ${cleanJson.substring(0, 100)}...`);
     }
-    
-    return NextResponse.json(result);
+    if (typeof result.resumeHtml !== "string" || typeof result.coverLetterHtml !== "string") {
+      throw new Error("AI response is missing resumeHtml or coverLetterHtml.");
+    }
+
+    return NextResponse.json({ resumeHtml: result.resumeHtml, coverLetterHtml: result.coverLetterHtml });
   } catch (error) {
     const detail = error instanceof Error ? error.message : "Failure";
     return NextResponse.json({ error: `Failed to generate documents: ${detail}` }, { status: 500 });
