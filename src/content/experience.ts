@@ -7,7 +7,8 @@ export const experiences = [
     bullets: [
       "Build ELT pipelines with Apache Airflow that extract data from MySQL, Oracle, MongoDB and PostgreSQL, with dbt transformations (staging → marts, with tests) serving Power BI dashboards and predictive analytics.",
       "Build credit-scoring services with XGBoost, using multinomial logistic regression as the baseline and factor analysis and PCA to produce interpretable risk signals.",
-      "Developing an adaptive, branched RAG system for smart banking that classifies each query and routes it to the right retrieval branch.",
+      "Building a **RAG** system for smart banking that combines three patterns: an *adaptive* planner picks single, parallel or chained (multi-hop) retrieval per question, a *branching* executor runs it, and a *corrective* critic grades retrieval with a cross-encoder, rewrites weak queries and checks answers with an NLI model, escalating or abstaining when unsupported.",
+      "Built **face liveness detection** (anti-spoofing) with pretrained MiniFASNet, MobileNetV3 and SRENet as base models and an XGBoost classifier trained on top.",
     ],
   },
   {
